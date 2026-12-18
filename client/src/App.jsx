@@ -5,6 +5,8 @@ import Auth from "../src/pages/Auth.jsx";
 import { authenticatedApi } from "./api";
 import { useDispatch } from "react-redux";
 import { setUserData } from "./redux/userSlice.js";
+import Interview from "./components/Interview.jsx";
+import InterviewType from "./components/InterviewType.jsx";
 
 const App = () => {
   const dispatch = useDispatch();
@@ -24,6 +26,7 @@ const App = () => {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/auth" element={<Auth />} />
+      <Route path="/interview-form" element={<InterviewType />} />
     </Routes>
   );
 };
