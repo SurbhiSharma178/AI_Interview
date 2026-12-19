@@ -211,9 +211,25 @@ const InterviewType = ({ onStart }) => {
                   <div>
                     <p className="font-medium text-gray-700 mb-1">Projects:</p>
                     <ul className="list-disc list-inside text-gray-600 space-y-1">
-                      {project.map((i, p) => {
-                        <li key={i}>{p}</li>;
-                      })}
+                      {project.map((p, i) => (
+                        <li key={i}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {skills.length > 0 && (
+                  <div>
+                    <p className="font-medium text-gray-700 mb-1">Skills:</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {skills.map((s, i) => (
+                        <li
+                          key={i}
+                          className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm"
+                        >
+                          {s}
+                        </li>
+                      ))}
                     </ul>
                   </div>
                 )}
