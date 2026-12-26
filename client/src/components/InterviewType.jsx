@@ -8,9 +8,16 @@ import {
   FaChartLine,
 } from "react-icons/fa";
 import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import axios from "axios";
+import { setUserData } from "../redux/userSlice";
+import { authenticatedApi } from "../api";
 
 const InterviewType = ({ onStart }) => {
+  // console.log("InterviewType props:", props);
+  // const { onStart } = props;
+  const { userData } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
   const [role, setRole] = useState("");
   const [experience, setExperience] = useState("");
   const [mode, setMode] = useState("");
@@ -30,13 +37,7 @@ const InterviewType = ({ onStart }) => {
     formData.append("resume", resumeFile);
 
     try {
-      const result = await axios.post(
-        "http://localhost:8000/api/interview/analyze-resume",
-        formData,
-        {
-          withCredentials: true,
-        },
-      );
+      const result = await authenticatedApi.interview.analyzeResume(formData);
 
       console.log("Result :", result.data);
       console.log(result.data.message.projects);
@@ -47,11 +48,45 @@ const InterviewType = ({ onStart }) => {
       setResumeText(result.data.message.resumeText);
       setAnalysisDone(true);
       setAnalyzing(false);
+      // setLoading(true);
     } catch (error) {
       console.log("error:", error.message);
       setAnalyzing(false);
+      // setLoading(false);
     }
   };
+
+  const handelStart = async () => {
+    setLoading(true);
+    try {
+      const result = await authenticatedApi.interview.generateQuestions({
+        role,
+        experience,
+        mode,
+        No_of_questions,
+        resumeText,
+        project,
+        skills,
+      });
+
+      console.log("Result:", result.data);
+      if (userData) {
+        dispatch(
+          setUserData({ ...userData, credits: result.data.creditsLeft }),
+        );
+      }
+      setLoading(false);
+      onStart(result.data.questions);
+    } catch (error) {
+      console.log("error:", error.message);
+      setLoading(false);
+    }
+  };
+  // console.log("loading:", loading);
+  // console.log("role:", role);
+  // console.log("experience:", experience);
+  // console.log("mode:", mode);
+  // console.log("No_of_questions:", No_of_questions);
 
   return (
     <motion.div
@@ -159,9 +194,9 @@ const InterviewType = ({ onStart }) => {
               <option value="" disabled>
                 Select Difficulty Level
               </option>
-              <option value="HR">Easy - 10 questions</option>
-              <option value="Medium">Medium - 15 questions</option>
-              <option value="Hard">Hard - 20 questions</option>
+              <option value="10">Easy - 10 questions</option>
+              <option value="15">Medium - 15 questions</option>
+              <option value="20">Hard - 20 questions</option>
               {/* <option value=""></option> */}
             </select>
 
@@ -237,12 +272,15 @@ const InterviewType = ({ onStart }) => {
             )}
 
             <motion.button
-              disabled={!role || !experience || !mode || !No_of_questions}
+              onClick={handelStart}
+              disabled={
+                !role || !experience || !mode || !No_of_questions || loading
+              }
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.95 }}
-              className="w-full disabled:bg-gray-600 hover:bg-green-700 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md"
+              className="w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-600 text-white py-3 rounded-full text-lg font-semibold transition duration-300 shadow-md"
             >
-              Start Interview
+              {loading ? "Loading..." : "Start Interview"}
             </motion.button>
           </div>
         </motion.div>

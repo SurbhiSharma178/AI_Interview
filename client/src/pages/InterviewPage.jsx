@@ -1,11 +1,20 @@
 import React, { useState } from "react";
-import InterviewType from "../components/InterviewType";
-import Interview from "../components/Interview";
-import InterviewReport from "../components/InterviewReport";
+import InterviewType from "../components/InterviewType.jsx";
+import Interview from "../components/Interview.jsx";
+import InterviewReport from "../components/InterviewReport.jsx";
 
 const InterviewPage = () => {
   const [step, setStep] = useState(1);
   const [interviewData, setInterviewData] = useState(null);
+
+  // const handleStart = (data) => {
+  //   console.log("Parent received data:", data);
+  //   setInterviewData(data);
+  //   setStep(2);
+  // };
+
+  console.log("InterviewPage rendered");
+
   return (
     <div className="min-h-screen bg-gray-50">
       {step === 1 && (
@@ -16,6 +25,7 @@ const InterviewPage = () => {
           }}
         />
       )}
+      {/* {step === 1 && <InterviewType onStart={handleStart} />} */}
       {step === 2 && (
         <Interview
           interviewData={interviewData}

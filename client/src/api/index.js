@@ -24,6 +24,24 @@ export const authenticatedApi = {
   user: {
     getProfile: () => authenticatedApiClient.get("/user/profile"),
   },
+  interview: {
+    analyzeResume: (formData) =>
+      authenticatedApiClient.post("/interview/analyze-resume", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }),
+
+    generateQuestions: (data) => authenticatedApiClient.post("/interview/generate-questions", data, {
+      headers: {
+        "Content-Type": "application/json",
+      }
+    }),
+    submitAnswer: (answerData) =>
+      authenticatedApiClient.post("/interview/submit-answer", answerData),
+    finishInterview: () => authenticatedApiClient.post("/interview/finish"),
+  },
+
 };
 
 export const logout = async () => {
