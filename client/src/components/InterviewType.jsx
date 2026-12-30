@@ -29,6 +29,7 @@ const InterviewType = ({ onStart }) => {
   const [resumeText, setResumeText] = useState("");
   const [analysisDone, setAnalysisDone] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState(null);
 
   const handelUploadResume = async () => {
     if (!resumeFile || analyzing) return;
@@ -58,8 +59,9 @@ const InterviewType = ({ onStart }) => {
 
   const handelStart = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const result = await authenticatedApi.interview.generateQuestions({
+      const payload = {
         role,
         experience,
         mode,
@@ -67,26 +69,35 @@ const InterviewType = ({ onStart }) => {
         resumeText,
         project,
         skills,
-      });
+      };
+      const result =
+        await authenticatedApi.interview.generateQuestions(payload);
 
-      console.log("Result:", result.data);
+      console.log("Result:", result);
+      if (result.success === false || !result.data) {
+        setError(result.message || "Failed to generate questions.");
+        setLoading(false);
+        // return;
+      }
+
       if (userData) {
         dispatch(
-          setUserData({ ...userData, credits: result.data.creditsLeft }),
+          setUserData({ ...userData, credits: result.data.data.creditLeft }),
         );
       }
       setLoading(false);
-      onStart(result.data.questions);
+      onStart(result.data.data);
     } catch (error) {
       console.log("error:", error.message);
+      const errroMessage =
+        error.response?.data?.message || "Failed to generate questions.";
+      setError(errroMessage);
       setLoading(false);
     }
   };
-  // console.log("loading:", loading);
-  // console.log("role:", role);
-  // console.log("experience:", experience);
-  // console.log("mode:", mode);
-  // console.log("No_of_questions:", No_of_questions);
+
+  // console.log("onstart:", onStart);
+  // console.log("error:", error);
 
   return (
     <motion.div
@@ -181,9 +192,11 @@ const InterviewType = ({ onStart }) => {
               onChange={(e) => setMode(e.target.value)}
               className="w-full py-3 py-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 outline-none transition"
             >
-              <option value="Technical">Technical Interview</option>
+              <option value="Select Interview Type">
+                Select Interview Type
+              </option>
               <option value="HR">HR Interview</option>
-              {/* <option value=""></option> */}
+              <option value="Technical">Technical Interview</option>
             </select>
 
             <select
@@ -282,6 +295,16 @@ const InterviewType = ({ onStart }) => {
             >
               {loading ? "Loading..." : "Start Interview"}
             </motion.button>
+
+            {error && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-red-600 text-center font-medium"
+              >
+                {error}
+              </motion.div>
+            )}
           </div>
         </motion.div>
       </div>
